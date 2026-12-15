@@ -1,0 +1,16 @@
+{
+  "name": "Third Gear Films — thirdgearfilms.co",
+  "short_name": "thirdgearfilms",
+  "description": "Commercial advertisements, viral reels, editorial photoshoots, wedding shoots, and pre-wedding production studio.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
