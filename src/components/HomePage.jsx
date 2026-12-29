@@ -197,7 +197,7 @@ export function HomePage({ introReady = true, onOpenProject, onNavigatePage, onB
             <button
               type="button"
               className="wx-text-link"
-              onClick={() => openProjectById('third-gear-bts')}
+              onClick={() => openProjectById('city-aura-film')}
             >
               <span>Watch 2026 Showreel</span>
               <ArrowUpRight size={16} />

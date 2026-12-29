@@ -1968,11 +1968,145 @@ a {
 }
 
 @media (max-width: 860px) {
-  .floating-nav-links,
-  .hero-corners-layer,
-  .floating-status-pill {
+  .site-header {
+    top: 1.2rem;
+    padding: 0 1.2rem;
+  }
+  .floating-nav-pill {
+    width: 100%;
+    max-width: 44rem;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0.7rem 0.65rem 1.4rem;
+  }
+  .floating-nav-links {
     display: none;
   }
+  .floating-nav-brand__text {
+    font-size: 1.75rem;
+  }
+  .floating-menu-btn {
+    padding: 0.75rem 1.35rem;
+    font-size: 1.15rem;
+  }
+
+  /* Keep the 4 tilted desktop hero corner cards visible & adjusted cleanly below hero CTA */
+  .wx-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3.4rem;
+    min-height: 100svh;
+    padding: 10rem 0 7.6rem;
+  }
+  .wx-hero-center {
+    order: 1;
+  }
+  .wx-hero-watermark {
+    font-size: 26rem;
+    top: -12%;
+  }
+  .hero-corners-layer {
+    order: 2;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 46rem;
+    padding: 0 1.8rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+    pointer-events: auto;
+  }
+  .hero-corner-card {
+    position: static;
+    width: 100%;
+    padding: 0.65rem;
+    border-radius: 14px;
+  }
+  .hero-corner-card--top-left {
+    transform: rotate(-2.5deg);
+  }
+  .hero-corner-card--top-right {
+    transform: rotate(2.5deg);
+  }
+  .hero-corner-card--bottom-left {
+    transform: rotate(2deg);
+  }
+  .hero-corner-card--bottom-right {
+    transform: rotate(-2deg);
+  }
+  .hero-corner-card__meta {
+    font-size: 1.15rem;
+    padding: 0.65rem 0.2rem 0.1rem;
+  }
+
+  /* Preserve varied-aspect masonry rhythm on mobile: wide full-width, portraits 2-up */
+  .video-masonry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+  .video-tile,
+  .video-tile--portrait,
+  .video-tile--tall {
+    grid-column: span 1;
+    aspect-ratio: 4 / 5;
+  }
+  .video-tile--wide,
+  .video-tile--classic {
+    grid-column: span 2;
+    aspect-ratio: 16 / 10;
+  }
+  .video-tile__top {
+    top: 1rem;
+    left: 1rem;
+    right: 1rem;
+  }
+  .video-tile__bottom {
+    left: 1.1rem;
+    right: 1.1rem;
+    bottom: 1.1rem;
+  }
+  .tile-category-pill {
+    font-size: 0.98rem;
+    padding: 0.35rem 0.8rem;
+  }
+  .tile-play-circle {
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+  .tile-cuts-badge {
+    font-size: 0.98rem;
+    padding: 0.3rem 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+  .tile-title {
+    font-size: 2rem;
+  }
+  .tile-sub {
+    font-size: 1.15rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .reel-vertical-card {
+    flex: 0 0 72vw;
+    max-width: 27rem;
+    height: 41rem;
+  }
+
+  .wx-dark-band,
+  .wx-bottom-cta__box,
+  .wx-footer {
+    border-radius: 22px;
+  }
+  .wx-dark-band {
+    margin: 0 0.6rem;
+    padding: 4.8rem 0;
+  }
+
   .capabilities-grid,
   .process-grid,
   .contact-grid,
@@ -1981,20 +2115,62 @@ a {
   .booking-form {
     grid-template-columns: 1fr;
   }
-  .video-tile,
-  .video-tile--wide,
-  .video-tile--classic,
-  .video-tile--tall,
-  .video-tile--portrait {
-    grid-column: span 12;
+  .menu-drawer-panel {
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 2rem;
   }
-  .wx-footer-grid,
+  .wx-modal-dialog {
+    padding: 1.8rem;
+    max-height: 90dvh;
+    border-radius: 20px;
+  }
+  .modal-tabs-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.4rem;
+  }
+  .modal-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .modal-tab-pill {
+    flex-shrink: 0;
+  }
+  .lightbox-video-box.is-vertical {
+    max-height: 48dvh;
+  }
+
+  .wx-footer {
+    padding: 4.8rem 0 8.5rem;
+  }
+  .wx-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.4rem;
+  }
+  .wx-footer-brand {
+    grid-column: 1 / -1;
+  }
   .drawer-service-chips {
     grid-template-columns: 1fr;
   }
+
+  /* Keep both bottom status pill & WhatsApp pill visible cleanly side-by-side */
+  .floating-status-pill {
+    left: 1.2rem;
+    bottom: 1.2rem;
+    transform: none;
+    max-width: calc(100vw - 15.5rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0.7rem 1.15rem;
+    font-size: 1rem;
+  }
   .floating-whatsapp-fab {
-    right: 1.4rem;
-    bottom: 1.4rem;
+    right: 1.2rem;
+    bottom: 1.2rem;
+    padding: 0.8rem 1.35rem;
+    font-size: 1.1rem;
   }
 }
 
