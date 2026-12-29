@@ -1,6 +1,8 @@
+import { ArrowUpRight } from 'lucide-react';
+
 export function SpringButton({
   children,
-  variant = 'purple',
+  variant = 'mint',
   size = 'md',
   href,
   target,
@@ -10,29 +12,25 @@ export function SpringButton({
   className = '',
   ariaLabel,
 }) {
-  const variantClass =
-    variant === 'orange' || variant === 'amber'
-      ? 'btn--orange'
-      : variant === 'empty' || variant === 'outline'
-        ? 'btn--empty'
-        : 'btn--purple';
+  const variantMap = {
+    mint: 'btn--mint',
+    purple: 'btn--mint',
+    orange: 'btn--orange',
+    amber: 'btn--orange',
+    dark: 'btn--dark',
+    empty: 'btn--outline',
+    outline: 'btn--outline',
+  };
+  const variantClass = variantMap[variant] || 'btn--mint';
   const sizeClass = size === 'sm' ? 'btn--sm' : '';
   const combined = `btn ${variantClass} ${sizeClass} ${className}`.trim();
 
   const content = (
     <>
-      <span>{children}</span>
-      <span className="btn__arrow" aria-hidden="true">
-        <svg width="24" height="14" viewBox="0 0 24 14" fill="none">
-          <path
-            d="M1 7H22M22 7L16.5 1.5M22 7L16.5 12.5"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+      <span className="btn__dot-arrow" aria-hidden="true">
+        <ArrowUpRight size={15} strokeWidth={2.4} />
       </span>
+      <span className="btn__label">{children}</span>
     </>
   );
 

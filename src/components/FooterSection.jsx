@@ -1,134 +1,113 @@
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { BRAND, STORIES_IN_MOTION } from '../data/siteData';
+import { BRAND, SERVICES } from '../data/siteData';
 import { BlurHeading } from './BlurHeading';
 import { BrandMark } from './BrandMark';
 import { SpringButton } from './SpringButton';
 
-gsap.registerPlugin(ScrollTrigger);
-
-const ARC_POSITIONS = [
-  { x: -450, y: 58, rot: -26, z: 1 },
-  { x: -275, y: 20, rot: -16, z: 2 },
-  { x: -95, y: 2, rot: -6, z: 3 },
-  { x: 95, y: 2, rot: 6, z: 4 },
-  { x: 275, y: 20, rot: 16, z: 2 },
-  { x: 450, y: 58, rot: 26, z: 1 },
-];
-
-export function FooterSection({ showBottomCta = true, onNavigatePage, onOpenProject, onOpenLegal }) {
-  const arcRef = useRef(null);
-
-  useEffect(() => {
-    if (!showBottomCta || !arcRef.current) return;
-
-    const ctx = gsap.context(() => {
-      const cards = arcRef.current.querySelectorAll('.fanned-card');
-      cards.forEach((card, idx) => {
-        const pos = ARC_POSITIONS[idx] || ARC_POSITIONS[0];
-        gsap.fromTo(
-          card,
-          { x: pos.x * 0.65, y: pos.y + 70, rotation: pos.rot * 0.5 },
-          {
-            x: pos.x,
-            y: pos.y,
-            rotation: pos.rot,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: arcRef.current,
-              start: 'top 95%',
-              end: 'bottom 85%',
-              scrub: 0.7,
-            },
-          }
-        );
-      });
-    }, arcRef);
-
-    return () => ctx.revert();
-  }, [showBottomCta]);
-
+export function FooterSection({ showBottomCta = true, onNavigatePage, onOpenLegal }) {
   return (
     <>
       {showBottomCta && (
-        <section className="bottom-cta-section" aria-labelledby="bottom-cta-heading">
-          <div className="container bottom-cta__inner">
-            <BrandMark size={54} />
-            <BlurHeading id="bottom-cta-heading" className="s-68">
-              Ready to Move Forward?
-            </BlurHeading>
-            <SpringButton variant="orange" onClick={() => onNavigatePage('contact')}>
-              Let&apos;s talk
-            </SpringButton>
-          </div>
-
-          <div ref={arcRef} className="fanned-arc" aria-label="Featured Visual Frames">
-            {STORIES_IN_MOTION.map((project, idx) => {
-              const pos = ARC_POSITIONS[idx] || ARC_POSITIONS[0];
-              return (
-                <button
-                  key={project.id}
-                  type="button"
-                  className="fanned-card"
-                  style={{ zIndex: pos.z }}
-                  onClick={() => onOpenProject(project)}
-                  aria-label={`View ${project.title}`}
-                >
-                  <img src={project.image} alt={project.title} loading="lazy" />
-                </button>
-              );
-            })}
+        <section className="wx-bottom-cta" aria-labelledby="bottom-cta-heading">
+          <div className="container">
+            <div className="wx-bottom-cta__box">
+              <span className="eyebrow-tag eyebrow-tag--mint">START A PRODUCTION</span>
+              <BlurHeading id="bottom-cta-heading" className="wx-display-xl">
+                <span>READY TO ROLL </span>
+                <em className="serif-italic">in third gear?</em>
+              </BlurHeading>
+              <p className="wx-bottom-cta__copy">
+                Commercial ads, 9:16 social reels, editorial photoshoots, weddings, and pre-wedding
+                films — tailored to your schedule.
+              </p>
+              <div className="wx-hero-actions" style={{ marginTop: '2.8rem' }}>
+                <SpringButton variant="mint" onClick={() => onNavigatePage('contact')}>
+                  Book a Shoot
+                </SpringButton>
+                <SpringButton variant="orange" href={BRAND.telHref}>
+                  Call {BRAND.phoneDisplay}
+                </SpringButton>
+              </div>
+            </div>
           </div>
         </section>
       )}
 
-      <footer className="site-footer">
+      <footer className="wx-footer">
         <div className="container">
-          <div className="footer-top-links">
-            <button type="button" onClick={() => onNavigatePage('contact')}>
-              Get in touch
-            </button>
-            <button type="button" onClick={() => onOpenLegal('privacy')}>
-              Privacy Policy
-            </button>
-            <button type="button" onClick={() => onOpenLegal('terms')}>
-              Terms of Use
-            </button>
-          </div>
-
-          <div className="footer-meta-row">
-            <a
-              href="#home"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigatePage('home');
-              }}
-              aria-label="Third Gear Films Home"
-            >
-              <BrandMark size={46} />
-            </a>
-
-            <div>
-              © 2026 {BRAND.name} ({BRAND.domain}). All rights reserved.
+          <div className="wx-footer-grid">
+            <div className="wx-footer-brand">
+              <a
+                href="#home"
+                className="floating-nav-brand"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigatePage('home');
+                }}
+              >
+                <BrandMark size={38} />
+                <span className="floating-nav-brand__text">{BRAND.domain}</span>
+              </a>
+              <p className="wx-footer-desc">
+                {BRAND.name} captures commercial advertisements, vertical reels, photoshoots,
+                weddings, and pre-wedding cinema across {BRAND.location}.
+              </p>
             </div>
 
-            <a href={BRAND.telHref} style={{ color: 'var(--amber)', fontWeight: 700 }}>
-              Call {BRAND.phoneDisplay}
-            </a>
+            <div className="wx-footer-col">
+              <h4>Explore</h4>
+              <button type="button" onClick={() => onNavigatePage('home')}>
+                Home
+              </button>
+              <button type="button" onClick={() => onNavigatePage('films')}>
+                Films &amp; Reels
+              </button>
+              <button type="button" onClick={() => onNavigatePage('about')}>
+                Services &amp; About
+              </button>
+              <button type="button" onClick={() => onNavigatePage('contact')}>
+                Book a Shoot
+              </button>
+            </div>
+
+            <div className="wx-footer-col">
+              <h4>Capabilities</h4>
+              {SERVICES.slice(0, 4).map((srv) => (
+                <button
+                  key={srv.id}
+                  type="button"
+                  onClick={() =>
+                    onNavigatePage('about', `service-${srv.slug.toLowerCase().replace(/\s+/g, '-')}`)
+                  }
+                >
+                  {srv.slug}
+                </button>
+              ))}
+            </div>
+
+            <div className="wx-footer-col">
+              <h4>Direct Desk</h4>
+              <a href={BRAND.telHref}>{BRAND.phoneDisplay}</a>
+              <a href={BRAND.whatsappHref} target="_blank" rel="noopener noreferrer">
+                WhatsApp Studio
+              </a>
+              <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
+              <button type="button" onClick={() => onOpenLegal('privacy')}>
+                Privacy Policy
+              </button>
+              <button type="button" onClick={() => onOpenLegal('terms')}>
+                Terms of Use
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div className="footer-wordmark" aria-hidden="true">
-          thirdgearfilms
-        </div>
+          <div className="wx-footer-bottom">
+            <span>© 2026 {BRAND.name} ({BRAND.domain}). All rights reserved.</span>
+            <span>{BRAND.location}</span>
+          </div>
 
-        <div className="footer-stripes" aria-hidden="true">
-          <span style={{ height: '6px' }} />
-          <span style={{ height: '9px' }} />
-          <span style={{ height: '13px' }} />
-          <span style={{ height: '18px' }} />
-          <span style={{ height: '24px' }} />
+          <div className="wx-footer-wordmark" aria-hidden="true">
+            THIRDGEARFILMS
+          </div>
         </div>
       </footer>
     </>

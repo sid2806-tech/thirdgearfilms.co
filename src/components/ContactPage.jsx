@@ -52,26 +52,32 @@ export function ContactPage({ preselectedService }) {
 
   return (
     <div className="page-view-enter">
-      <section className="subpage-hero" style={{ paddingBottom: '3rem' }}>
+      <section className="subpage-hero" style={{ paddingBottom: '2.8rem' }}>
         <div className="container">
-          <BlurHeading as="h1" className="s-96" immediate>
-            Let&apos;s talk
+          <span className="eyebrow-pill">
+            <span className="live-dot" />
+            BOOKING DESK
+          </span>
+          <BlurHeading as="h1" className="wx-display-xl" immediate>
+            <span>LET&apos;S </span>
+            <em className="serif-italic">talk shoot</em>
           </BlurHeading>
-          <p className="hero-subtitle">
-            Direct booking desk for commercial ads, reels, photoshoots, weddings &amp; pre-weddings —{' '}
-            <strong style={{ color: 'var(--amber)' }}>{BRAND.phoneDisplay}</strong>
+          <p className="wx-hero-sub" style={{ marginLeft: 0, textAlign: 'left' }}>
+            Direct booking desk for commercial ads, reels, photoshoots, weddings &amp; pre-weddings
+            — <strong>{BRAND.phoneDisplay}</strong>
           </p>
         </div>
       </section>
 
-      <section className="section-space" style={{ paddingTop: '2rem' }}>
+      <section className="wx-section" style={{ paddingTop: '1.6rem' }}>
         <div className="container">
           <div className="contact-grid">
-            <div className="contact-card">
-              <h2 className="s-46">
-                Connect with <span style={{ color: 'var(--purple-light)' }}>thirdgearfilms.co</span>
+            <div className="contact-card contact-card--dark">
+              <span className="eyebrow-tag eyebrow-tag--mint">DIRECT ACCESS</span>
+              <h2 className="wx-display-md" style={{ marginTop: '0.6rem' }}>
+                Connect with <em className="serif-italic">{BRAND.domain}</em>
               </h2>
-              <p style={{ color: 'var(--text-light)', marginTop: '1.2rem' }}>
+              <p className="contact-card-lead">
                 Reach our production team directly by call or WhatsApp, or send your brief for a
                 24-hour proposal.
               </p>
@@ -79,11 +85,11 @@ export function ContactPage({ preselectedService }) {
               <div className="contact-method-list">
                 <a href={BRAND.telHref} className="contact-method-item">
                   <div className="contact-icon-box">
-                    <Phone size={20} />
+                    <Phone size={18} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '1.25rem', color: 'var(--text-muted)' }}>Direct Call</div>
-                    <div style={{ fontSize: '1.85rem', fontWeight: 700 }}>{BRAND.phoneDisplay}</div>
+                    <div className="contact-method-label">Direct Call</div>
+                    <div className="contact-method-val">{BRAND.phoneDisplay}</div>
                   </div>
                 </a>
 
@@ -93,58 +99,39 @@ export function ContactPage({ preselectedService }) {
                   rel="noopener noreferrer"
                   className="contact-method-item"
                 >
-                  <div
-                    className="contact-icon-box"
-                    style={{ background: 'rgba(255, 184, 89, 0.16)', color: 'var(--amber)' }}
-                  >
-                    <MessageCircle size={20} />
+                  <div className="contact-icon-box contact-icon-box--orange">
+                    <MessageCircle size={18} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '1.25rem', color: 'var(--text-muted)' }}>
-                      WhatsApp Studio Desk
-                    </div>
-                    <div style={{ fontSize: '1.65rem', fontWeight: 700 }}>
-                      Chat on +91 {BRAND.phoneRaw}
-                    </div>
+                    <div className="contact-method-label">WhatsApp Studio Desk</div>
+                    <div className="contact-method-val">Chat on +91 {BRAND.phoneRaw}</div>
                   </div>
                 </a>
 
                 <button
                   type="button"
                   onClick={handleCopyNumber}
-                  className="contact-method-item"
-                  style={{ width: '100%', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}
+                  className="contact-method-item contact-method-btn"
                 >
                   <div className="contact-icon-box">
-                    {copied ? <Check size={20} /> : <Copy size={20} />}
+                    {copied ? <Check size={18} /> : <Copy size={18} />}
                   </div>
                   <div>
-                    <div style={{ fontSize: '1.25rem', color: 'var(--text-muted)' }}>
-                      {copied ? 'Copied to clipboard!' : 'Tap to copy contact number'}
+                    <div className="contact-method-label">
+                      {copied ? 'Copied to clipboard!' : 'Tap to copy number'}
                     </div>
-                    <div style={{ fontSize: '1.65rem', fontWeight: 700 }}>{BRAND.phoneRaw}</div>
+                    <div className="contact-method-val">{BRAND.phoneRaw}</div>
                   </div>
                 </button>
 
                 <div className="contact-method-item">
                   <div className="contact-icon-box">
-                    <Mail size={20} />
+                    <Mail size={18} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '1.25rem', color: 'var(--text-muted)' }}>
-                      Email &amp; Coverage
-                    </div>
-                    <div style={{ fontSize: '1.55rem', fontWeight: 600 }}>{BRAND.email}</div>
-                    <div
-                      style={{
-                        fontSize: '1.3rem',
-                        color: 'var(--text-muted)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        marginTop: '0.3rem',
-                      }}
-                    >
+                    <div className="contact-method-label">Email &amp; Coverage</div>
+                    <div className="contact-method-val">{BRAND.email}</div>
+                    <div className="contact-method-sub">
                       <MapPin size={13} /> {BRAND.location}
                     </div>
                   </div>
@@ -155,10 +142,11 @@ export function ContactPage({ preselectedService }) {
             <div className="contact-card">
               {submitted ? (
                 <div>
-                  <h3 className="s-46" style={{ marginBottom: '1.2rem' }}>
-                    Brief logged for {form.service}
+                  <span className="eyebrow-tag">BRIEF READY</span>
+                  <h3 className="wx-display-md" style={{ margin: '0.8rem 0 1.2rem' }}>
+                    Brief logged for <em className="serif-italic">{form.service}</em>
                   </h3>
-                  <p style={{ color: 'var(--text-light)', marginBottom: '2.4rem' }}>
+                  <p style={{ color: 'var(--gray-green)', marginBottom: '2.4rem' }}>
                     Thanks{form.name ? `, ${form.name}` : ''}! Send this brief directly to WhatsApp
                     (+91 {BRAND.phoneRaw}) or call now to lock shoot dates.
                   </p>
@@ -172,12 +160,12 @@ export function ContactPage({ preselectedService }) {
                     >
                       Send Brief on WhatsApp
                     </SpringButton>
-                    <SpringButton variant="empty" href={BRAND.telHref}>
+                    <SpringButton variant="dark" href={BRAND.telHref}>
                       Call {BRAND.phoneRaw}
                     </SpringButton>
                     <button
                       type="button"
-                      className="filter-pill"
+                      className="cap-link-btn"
                       onClick={() => setSubmitted(false)}
                     >
                       Edit Brief
@@ -251,8 +239,8 @@ export function ContactPage({ preselectedService }) {
                     className="form-field--full"
                     style={{ display: 'flex', flexWrap: 'wrap', gap: '1.2rem', marginTop: '0.6rem' }}
                   >
-                    <SpringButton type="submit" variant="purple">
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.8rem' }}>
+                    <SpringButton type="submit" variant="mint">
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.7rem' }}>
                         <Send size={15} />
                         Request Proposal
                       </span>
@@ -272,29 +260,28 @@ export function ContactPage({ preselectedService }) {
             </div>
           </div>
 
-          <div className="faq-list" aria-label="Frequently Asked Questions">
+          <div className="wx-faq-list" style={{ marginTop: '5.2rem' }} aria-label="Frequently Asked Questions">
             {FAQ_ITEMS.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div key={item.q} className="faq-item">
+                <div key={item.q} className="wx-faq-item">
                   <button
                     type="button"
-                    className="faq-trigger"
+                    className="wx-faq-trigger"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? -1 : idx)}
                   >
                     <span>{item.q}</span>
                     <ChevronDown
-                      size={20}
+                      size={18}
                       style={{
                         transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                         transition: 'transform 0.25s ease',
-                        color: 'var(--amber)',
                         flexShrink: 0,
                       }}
                     />
                   </button>
-                  {isOpen && <div className="faq-answer">{item.a}</div>}
+                  {isOpen && <div className="wx-faq-answer">{item.a}</div>}
                 </div>
               );
             })}

@@ -4,22 +4,27 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
+import { FilmsPage } from './components/FilmsPage';
 import { AboutPage } from './components/AboutPage';
 import { ContactPage } from './components/ContactPage';
 import { FooterSection } from './components/FooterSection';
 import { LegalModal, ProjectModal } from './components/Modals';
+import { Preloader } from './components/Preloader';
+import { CurtainTransition } from './components/CurtainTransition';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
+  const [introDone, setIntroDone] = useState(false);
   const [currentPage, setCurrentPage] = useState('home');
   const [scrollProgress, setScrollProgress] = useState(6);
   const [activeProject, setActiveProject] = useState(null);
+  const [activeCutIndex, setActiveCutIndex] = useState(0);
   const [legalModal, setLegalModal] = useState(null);
   const [selectedService, setSelectedService] = useState('Production Shoot');
   const lenisRef = useRef(null);
+  const curtainRef = useRef(null);
 
-  // Smooth inertia scroll powered by Lenis synced to GSAP ticker
   useEffect(() => {
     const lenis = new Lenis({
       lerp: 0.085,
@@ -46,7 +51,6 @@ export default function App() {
     };
   }, []);
 
-  // Re-measure ScrollTrigger cleanly on page switches
   useEffect(() => {
     const id = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
@@ -65,22 +69,43 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const navigatePage = (page, targetId) => {
-    setCurrentPage(page);
+  const performScrollToTarget = (targetId) => {
     setTimeout(() => {
       if (targetId) {
         const el = document.getElementById(targetId);
         if (el && lenisRef.current) {
-          lenisRef.current.scrollTo(el, { offset: -90, duration: 1.0 });
+          lenisRef.current.scrollTo(el, { offset: -95, duration: 1.0 });
           return;
         }
       }
       if (lenisRef.current) {
-        lenisRef.current.scrollTo(0, { immediate: !targetId });
+        lenisRef.current.scrollTo(0, { immediate: true });
       } else {
         window.scrollTo(0, 0);
       }
     }, 60);
+  };
+
+  const navigatePage = (page, targetId) => {
+    if (page === currentPage) {
+      performScrollToTarget(targetId);
+      return;
+    }
+
+    if (curtainRef.current) {
+      curtainRef.current.play(() => {
+        setCurrentPage(page);
+        performScrollToTarget(targetId);
+      });
+    } else {
+      setCurrentPage(page);
+      performScrollToTarget(targetId);
+    }
+  };
+
+  const handleOpenProject = (project, cutIndex = 0) => {
+    setActiveProject(project);
+    setActiveCutIndex(cutIndex);
   };
 
   const handleBookService = (serviceName, targetPage = 'contact') => {
@@ -94,19 +119,12 @@ export default function App() {
 
   return (
     <>
+      {!introDone && <Preloader onComplete={() => setIntroDone(true)} />}
+      <CurtainTransition ref={curtainRef} />
+
       <div className="scroll-progress-track" aria-hidden="true">
         <div className="scroll-progress-thumb" style={{ height: `${scrollProgress}%` }} />
       </div>
-
-      <button
-        type="button"
-        className="floating-studio-badge"
-        onClick={() => navigatePage('contact')}
-        aria-label="Book a shoot with Third Gear Films"
-      >
-        <span className="floating-studio-badge__mark">3G.</span>
-        <span className="floating-studio-badge__label">Book Shoot</span>
-      </button>
 
       <Header
         currentPage={currentPage}
@@ -117,15 +135,23 @@ export default function App() {
       <main>
         {currentPage === 'home' && (
           <HomePage
-            onOpenProject={setActiveProject}
+            introReady={introDone}
+            onOpenProject={handleOpenProject}
             onNavigatePage={navigatePage}
             onBookService={handleBookService}
+          />
+        )}
+        {currentPage === 'films' && (
+          <FilmsPage
+            onOpenProject={handleOpenProject}
+            onNavigatePage={navigatePage}
           />
         )}
         {currentPage === 'about' && (
           <AboutPage
             highlightedService={selectedService}
             onBookService={handleBookService}
+            onNavigatePage={navigatePage}
           />
         )}
         {currentPage === 'contact' && (
@@ -136,12 +162,12 @@ export default function App() {
       <FooterSection
         showBottomCta={currentPage !== 'contact'}
         onNavigatePage={navigatePage}
-        onOpenProject={setActiveProject}
         onOpenLegal={setLegalModal}
       />
 
       <ProjectModal
         project={activeProject}
+        initialCutIndex={activeCutIndex}
         onClose={() => setActiveProject(null)}
         onBookCategory={(cat) => handleBookService(cat, 'contact')}
       />

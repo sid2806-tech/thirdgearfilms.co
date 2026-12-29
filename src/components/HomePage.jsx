@@ -1,17 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Camera,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clapperboard,
+  Film,
+  Heart,
+  Play,
+  Sparkles,
+  Video,
+} from 'lucide-react';
 import {
   BRAND,
-  CULTURE_CARDS,
-  DIGITAL_FLOW_CARDS,
-  PILLAR_LOGOS,
+  FAQ_ITEMS,
+  HERO_CORNER_CARDS,
+  INSTAGRAM_REELS,
+  MARQUEE_TOKENS,
+  PROCESS_STEPS,
+  SERVICES,
   STORIES_IN_MOTION,
 } from '../data/siteData';
-import { BrandMark } from './BrandMark';
 import { BlurHeading } from './BlurHeading';
+import { BOUNCE_EASE } from './Preloader';
 import { SpringButton } from './SpringButton';
+import { VideoMasonryGrid, VideoPreviewMedia } from './VideoMediaSlot';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -25,236 +41,263 @@ const CATEGORIES = [
   'Pre-Wedding',
 ];
 
-export function HomePage({ onOpenProject, onNavigatePage, onBookService }) {
+const SERVICE_ICONS = {
+  'production-shoot': Clapperboard,
+  advertisement: Video,
+  reels: Film,
+  photoshoot: Camera,
+  wedding: Heart,
+  prewedding: Sparkles,
+};
+
+export function HomePage({ introReady = true, onOpenProject, onNavigatePage, onBookService }) {
   const [activeFilter, setActiveFilter] = useState('All');
+  const [openFaq, setOpenFaq] = useState(0);
   const heroRef = useRef(null);
-  const trackRef = useRef(null);
-  const coverSectionRef = useRef(null);
-  const coverFrameRef = useRef(null);
-  const stripesRef = useRef(null);
-  const dragState = useRef({ isDown: false, startX: 0, scrollLeft: 0, moved: false });
+  const marqueeTrackRef = useRef(null);
+  const reelsTrackRef = useRef(null);
+  const workGridRef = useRef(null);
 
   const filteredStories =
     activeFilter === 'All'
       ? STORIES_IN_MOTION
       : STORIES_IN_MOTION.filter((item) => item.category === activeFilter);
 
-  // Smooth GSAP hero floating & pointer tilt + scrubbed Vision horizontal stripe wipe & frame expand
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const heroCards = heroRef.current?.querySelectorAll('.hero-card');
-      if (heroCards?.length) {
-        gsap.fromTo(
-          heroCards,
-          { opacity: 0, y: 40 },
-          {
-            opacity: (i) => (i === 0 || i === 4 ? 0.72 : i === 2 ? 1 : 0.9),
-            y: 0,
-            duration: 1.1,
-            stagger: 0.08,
-            ease: 'power3.out',
-          }
-        );
-      }
-
-      if (coverSectionRef.current && coverFrameRef.current && stripesRef.current) {
-        const bars = stripesRef.current.querySelectorAll('.deco-line-bar');
-
-        gsap.to(bars, {
-          scaleY: 0,
-          stagger: 0.06,
+      // Philosophy velocity-reactive marquee (WebxyStudio signature)
+      if (marqueeTrackRef.current) {
+        const tween = gsap.to(marqueeTrackRef.current, {
+          xPercent: -50,
+          repeat: -1,
+          duration: 24,
           ease: 'none',
-          scrollTrigger: {
-            trigger: coverSectionRef.current,
-            start: 'top 85%',
-            end: 'top 15%',
-            scrub: 0.8,
-          },
         });
 
-        gsap.fromTo(
-          coverFrameRef.current,
-          { width: '78%', borderRadius: '20px' },
-          {
-            width: '94%',
-            borderRadius: '14px',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: coverSectionRef.current,
-              start: 'top 80%',
-              end: 'center center',
-              scrub: 0.8,
-            },
-          }
-        );
+        ScrollTrigger.create({
+          onUpdate: (self) => {
+            const vel = Math.min(3.5, 1 + Math.abs(self.getVelocity()) / 900);
+            gsap.to(tween, { timeScale: vel, duration: 0.35, overwrite: 'auto' });
+          },
+        });
       }
     });
 
     return () => ctx.revert();
   }, []);
 
-  // Gentle mouse parallax on Hero cards
+  // WebxyStudio-style Hero corner card bounce reveal once Preloader curtain lifts
+  useEffect(() => {
+    if (!introReady) return;
+    const cornerCards = heroRef.current?.querySelectorAll('.hero-corner-card');
+    if (!cornerCards?.length) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        cornerCards,
+        { scale: 0.85, opacity: 0.6 },
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.65,
+          stagger: { each: 0.03, from: 'center' },
+          ease: BOUNCE_EASE,
+        }
+      );
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, [introReady]);
+
   const handleHeroMouseMove = (e) => {
     if (!heroRef.current) return;
     const rect = heroRef.current.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-
-    const cards = heroRef.current.querySelectorAll('.hero-card');
+    const cards = heroRef.current.querySelectorAll('.hero-corner-card');
     cards.forEach((card, idx) => {
-      const depth = (idx - 2) * 8;
+      const factor = idx % 2 === 0 ? 12 : -12;
       gsap.to(card, {
-        xPercent: nx * depth,
-        yPercent: ny * 8,
-        duration: 0.9,
+        x: nx * factor,
+        y: ny * 10,
+        duration: 0.7,
         ease: 'power2.out',
         overwrite: 'auto',
       });
     });
   };
 
-  // Drag-to-scroll on Stories in Motion track
-  const onTrackMouseDown = (e) => {
-    if (!trackRef.current) return;
-    dragState.current = {
-      isDown: true,
-      startX: e.pageX - trackRef.current.offsetLeft,
-      scrollLeft: trackRef.current.scrollLeft,
-      moved: false,
-    };
+  const scrollReels = (dir) => {
+    if (!reelsTrackRef.current) return;
+    const step = Math.max(300, reelsTrackRef.current.clientWidth * 0.65);
+    reelsTrackRef.current.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
-  const onTrackMouseMove = (e) => {
-    if (!dragState.current.isDown || !trackRef.current) return;
-    const x = e.pageX - trackRef.current.offsetLeft;
-    const walk = (x - dragState.current.startX) * 1.35;
-    if (Math.abs(walk) > 6) dragState.current.moved = true;
-    trackRef.current.scrollLeft = dragState.current.scrollLeft - walk;
-  };
-
-  const onTrackMouseUp = () => {
-    dragState.current.isDown = false;
-  };
-
-  const scrollTrack = (dir) => {
-    if (!trackRef.current) return;
-    const step = Math.max(320, trackRef.current.clientWidth * 0.6);
-    trackRef.current.scrollBy({ left: dir * step, behavior: 'smooth' });
+  const openProjectById = (projectId, initialCutIndex = 0) => {
+    const found = STORIES_IN_MOTION.find((p) => p.id === projectId) || STORIES_IN_MOTION[0];
+    onOpenProject(found, initialCutIndex);
   };
 
   return (
     <div className="page-view-enter">
-      {/* Band 1: Hero (WaveRun 100vh bottom-left anchored stage) */}
+      {/* 1. WebxyStudio Editorial Hero on Warm Ivory */}
       <section
         id="home"
         ref={heroRef}
-        className="hero"
+        className="wx-hero"
         onMouseMove={handleHeroMouseMove}
         aria-label="Third Gear Films Hero"
       >
-        <div className="hero-stage">
-          <div className="hero-cards-fan">
-            <button
-              type="button"
-              className="hero-card hero-card--1 hero-card--purple-monolith"
-              onClick={() => onOpenProject(STORIES_IN_MOTION[5])}
-              aria-label="Inspect Production Shoot reel"
-            >
-              <img src="/images/hero-cinema.jpg" alt="Third Gear Films cinema rig" />
-            </button>
-
-            <button
-              type="button"
-              className="hero-card hero-card--2"
-              onClick={() => onOpenProject(STORIES_IN_MOTION[0])}
-              aria-label="Inspect Commercial Advertisement shoot"
-            >
-              <img src="/images/work-ad.jpg" alt="Commercial advertisement shoot" />
-            </button>
-
-            <button
-              type="button"
-              className="hero-card hero-card--3"
-              onClick={() => onOpenProject(STORIES_IN_MOTION[5])}
-              aria-label="Inspect Third Gear Films Studio"
-            >
-              <img src="/images/hero-cinema.jpg" alt="Cinematographer operating cinema camera" />
-            </button>
-
-            <button
-              type="button"
-              className="hero-card hero-card--4"
-              onClick={() => onOpenProject(STORIES_IN_MOTION[2])}
-              aria-label="Inspect Editorial Photoshoot"
-            >
-              <img src="/images/work-photoshoot.jpg" alt="Editorial fashion photoshoot" />
-            </button>
-
-            <button
-              type="button"
-              className="hero-card hero-card--5 hero-card--stripe"
-              onClick={() => onOpenProject(STORIES_IN_MOTION[3])}
-              aria-label="Inspect Wedding and Pre-Wedding cinema"
-            >
-              <img
-                src="/images/work-wedding.jpg"
-                alt="Luxury wedding cinema frame"
-                style={{ opacity: 0.72 }}
-              />
-            </button>
-          </div>
-
-          <div className="hero-center-emblem">
-            <BrandMark size={150} />
-          </div>
+        <div className="wx-hero-watermark" aria-hidden="true">
+          3G
         </div>
 
-        <div className="container">
-          <div className="hero-bottom-copy">
-            <BlurHeading as="h1" className="s-96" immediate>
-              {BRAND.heroTitle}
-            </BlurHeading>
-            <p className="hero-subtitle">{BRAND.heroSubtitle}</p>
+        {/* 4 Tilted Floating Corner Preview Cards */}
+        <div className="hero-corners-layer">
+          {HERO_CORNER_CARDS.map((card) => (
+            <button
+              key={card.id}
+              type="button"
+              className={`hero-corner-card hero-corner-card--${card.slot}`}
+              onClick={() => openProjectById(card.projectId)}
+              aria-label={`Preview ${card.title}`}
+            >
+              <div className="hero-corner-card__media">
+                <img src={card.image} alt={card.title} />
+                <span className={`pill-badge pill-badge--${card.badgeTone}`}>{card.badge}</span>
+              </div>
+              <div className="hero-corner-card__meta">
+                <span>{card.title}</span>
+                <Play size={13} fill="currentColor" />
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <div className="container wx-hero-center">
+          <span className="eyebrow-pill">
+            <span className="live-dot" />
+            FILM &amp; VISUAL PRODUCTION HOUSE
+          </span>
+
+          <h1 className="wx-display-xl">
+            <span>{BRAND.heroTitleTop} </span>
+            <em className="serif-italic">{BRAND.heroTitleItalic}</em>
+            <br />
+            <span>{BRAND.heroTitleBottom} </span>
+            <em className="serif-italic">{BRAND.heroTitleEnd}</em>
+          </h1>
+
+          <p className="wx-hero-sub">{BRAND.heroSubtitle}</p>
+
+          <div className="wx-hero-actions">
+            <SpringButton variant="mint" onClick={() => onNavigatePage('contact')}>
+              Book a Shoot
+            </SpringButton>
+            <button
+              type="button"
+              className="wx-text-link"
+              onClick={() => openProjectById('third-gear-bts')}
+            >
+              <span>Watch 2026 Showreel</span>
+              <ArrowUpRight size={16} />
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Band 2: Stories in Motion Horizontal Showcase */}
-      <section id="work" className="section-space" aria-labelledby="stories-heading">
+      {/* 2. WebxyStudio Numbered Capabilities Grid (01-06) */}
+      <section className="wx-section" aria-labelledby="capabilities-heading">
         <div className="container">
-          <div className="stories-header">
-            <BlurHeading id="stories-heading" className="s-68">
-              Stories in Motion
-            </BlurHeading>
-
-            <div className="slider-nav-row">
-              <button
-                type="button"
-                className="circle-nav-btn"
-                onClick={() => scrollTrack(-1)}
-                aria-label="Scroll stories left"
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button
-                type="button"
-                className="circle-nav-btn"
-                onClick={() => scrollTrack(1)}
-                aria-label="Scroll stories right"
-              >
-                <ChevronRight size={20} />
-              </button>
+          <div className="section-head-split">
+            <div>
+              <span className="eyebrow-tag">OUR CAPABILITIES</span>
+              <BlurHeading id="capabilities-heading" className="wx-display-lg">
+                <span>PRODUCTION </span>
+                <em className="serif-italic">disciplines</em>
+              </BlurHeading>
             </div>
+            <p className="section-head-note">
+              Six specialized production tracks built for brands, creators, and destination
+              celebrations.
+            </p>
           </div>
 
-          <div className="stories-filters" role="tablist" aria-label="Filter projects by category">
+          <div className="capabilities-grid">
+            {SERVICES.map((srv) => {
+              const IconComp = SERVICE_ICONS[srv.id] || Film;
+              return (
+                <article key={srv.id} className="capability-card">
+                  <div className="capability-card__top">
+                    <span className="capability-num">{srv.number}</span>
+                    <span className={`capability-icon capability-icon--${srv.accent}`}>
+                      <IconComp size={18} />
+                    </span>
+                  </div>
+
+                  <h3 className="capability-title">{srv.title}</h3>
+                  <p className="capability-tagline">{srv.tagline}</p>
+
+                  <ul className="capability-list">
+                    {srv.deliverables.slice(0, 3).map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+
+                  <div className="capability-footer">
+                    <span className="turnaround-chip">Turnaround · {srv.turnaround}</span>
+                    <div className="capability-actions">
+                      <button
+                        type="button"
+                        className="cap-link-btn"
+                        onClick={() => {
+                          setActiveFilter(srv.slug);
+                          workGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
+                      >
+                        View Films
+                      </button>
+                      <button
+                        type="button"
+                        className="cap-pill-btn"
+                        onClick={() => onBookService(srv.slug, 'contact')}
+                      >
+                        Inquire <ArrowUpRight size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Selected Films & Video Masonry Showcase (Dark Forest Rounded Block + Ananda Video Grid) */}
+      <section ref={workGridRef} className="wx-dark-band" aria-labelledby="selected-films-heading">
+        <div className="container">
+          <div className="section-head-split section-head-split--dark">
+            <div>
+              <span className="eyebrow-tag eyebrow-tag--mint">SELECTED WORK</span>
+              <BlurHeading id="selected-films-heading" className="wx-display-lg">
+                <span>SELECTED </span>
+                <em className="serif-italic">films</em>
+              </BlurHeading>
+            </div>
+
+            <SpringButton variant="orange" size="sm" onClick={() => onNavigatePage('films')}>
+              VIEW ALL FILMS ({STORIES_IN_MOTION.length})
+            </SpringButton>
+          </div>
+
+          <div className="dark-filter-row" role="tablist" aria-label="Filter films by category">
             {CATEGORIES.map((category) => (
               <button
                 key={category}
                 type="button"
                 role="tab"
                 aria-selected={activeFilter === category}
-                className={`filter-pill ${activeFilter === category ? 'is-active' : ''}`}
+                className={`dark-filter-pill ${activeFilter === category ? 'is-active' : ''}`}
                 onClick={() => setActiveFilter(category)}
               >
                 {category}
@@ -262,162 +305,192 @@ export function HomePage({ onOpenProject, onNavigatePage, onBookService }) {
             ))}
           </div>
 
-          <div
-            className="stories-track"
-            ref={trackRef}
-            onMouseDown={onTrackMouseDown}
-            onMouseMove={onTrackMouseMove}
-            onMouseUp={onTrackMouseUp}
-            onMouseLeave={onTrackMouseUp}
-          >
-            {filteredStories.map((project) => (
+          {/* Ananda Industries varied-aspect-ratio video masonry grid + WebxyStudio play-cut badges */}
+          <VideoMasonryGrid projects={filteredStories} onOpenProject={onOpenProject} />
+        </div>
+      </section>
+
+      {/* 4. Ananda Industries Homepage-style Vertical 9:16 Reels Carousel */}
+      <section className="wx-section reels-showcase-section" aria-labelledby="reels-strip-heading">
+        <div className="container">
+          <div className="section-head-split">
+            <div>
+              <span className="eyebrow-tag">REELS IN MOTION</span>
+              <BlurHeading id="reels-strip-heading" className="wx-display-lg">
+                <span>VERTICAL </span>
+                <em className="serif-italic">reels</em>
+                <span> &amp; STORIES</span>
+              </BlurHeading>
+            </div>
+
+            <div className="reels-nav-controls">
               <button
-                key={project.id}
                 type="button"
-                className="story-card"
-                onClick={() => {
-                  if (!dragState.current.moved) {
-                    onOpenProject(project);
-                  }
-                }}
+                className="circle-arrow-btn"
+                onClick={() => scrollReels(-1)}
+                aria-label="Scroll reels left"
               >
-                <div className="story-card__media">
-                  <img
-                    src={project.image}
-                    alt={`${project.title} — ${project.category} by thirdgearfilms.co`}
-                    loading="lazy"
-                    draggable={false}
-                  />
-                </div>
-                <div className="story-card__caption">
-                  <h3 className="story-card__title">{project.title}</h3>
-                  <p className="story-card__sub">{project.subtitle}</p>
-                </div>
+                <ChevronLeft size={18} />
               </button>
+              <button
+                type="button"
+                className="circle-arrow-btn"
+                onClick={() => scrollReels(1)}
+                aria-label="Scroll reels right"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+
+          <div ref={reelsTrackRef} className="reels-carousel-track">
+            {INSTAGRAM_REELS.map((reel) => {
+              const hasNativeOrIg = Boolean(reel.videoUrl || reel.instagramUrl);
+              return (
+                <article
+                  key={reel.id}
+                  className="reel-vertical-card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openProjectById(reel.projectId)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      openProjectById(reel.projectId);
+                    }
+                  }}
+                >
+                  <VideoPreviewMedia
+                    className="reel-vertical-card__media"
+                    videoUrl={reel.videoUrl}
+                    instagramUrl={reel.instagramUrl}
+                    allowInstagramEmbed={Boolean(reel.instagramUrl && !reel.videoUrl)}
+                    poster={reel.poster}
+                    alt={reel.title}
+                  />
+
+                  {!reel.instagramUrl && (
+                    <>
+                      <div className="reel-vertical-card__scrim" />
+                      <div className="reel-vertical-card__top">
+                        <span className="pill-badge pill-badge--orange">{reel.tag}</span>
+                        <span className="reel-duration-pill">{reel.duration}</span>
+                      </div>
+                      <div className="reel-vertical-card__bottom">
+                        <span className="tile-play-circle tile-play-circle--sm">
+                          <Play size={14} fill="currentColor" />
+                        </span>
+                        <div>
+                          <h4>{reel.title}</h4>
+                          <span>{hasNativeOrIg ? 'Tap to watch with sound' : '9:16 Reel Slot'}</span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. WebxyStudio 3-Step Methodology */}
+      <section className="wx-section wx-section--soft" aria-labelledby="process-heading">
+        <div className="container">
+          <div className="section-head-split">
+            <div>
+              <span className="eyebrow-tag">OUR METHODOLOGY</span>
+              <BlurHeading id="process-heading" className="wx-display-lg">
+                <span>FROM BRIEF TO </span>
+                <em className="serif-italic">final grade</em>
+              </BlurHeading>
+            </div>
+          </div>
+
+          <div className="process-grid">
+            {PROCESS_STEPS.map((item) => (
+              <article key={item.step} className="process-card">
+                <span className="process-step-num">{item.step}</span>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Band 3: Monochrome Capabilities Strip */}
-      <section className="logos-block" aria-label="Production Capabilities">
-        <div className="container logos-row">
-          {PILLAR_LOGOS.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              className="logo-word-btn"
-              onClick={() => {
-                onBookService(item.service, 'about');
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
+      {/* 6. WebxyStudio Philosophy Dark Block + Scroll-Velocity Marquee */}
+      <section className="wx-dark-band wx-philosophy-band" aria-labelledby="philosophy-heading">
+        <div className="container philosophy-inner">
+          <span className="eyebrow-tag eyebrow-tag--mint">THE THIRD GEAR STANDARD</span>
+          <BlurHeading id="philosophy-heading" className="wx-display-lg">
+            <span>BUILT FOR </span>
+            <em className="serif-italic">velocity</em>
+            <span> &amp; </span>
+            <em className="serif-italic">cinema craft</em>
+          </BlurHeading>
+          <p className="philosophy-copy">
+            Whether it is a 60-second automotive commercial, a 12-part social reel drop, or a
+            three-day heritage wedding, every shoot at {BRAND.domain} runs with studio lighting
+            discipline and sharp editorial pacing.
+          </p>
+          <SpringButton variant="mint" onClick={() => onNavigatePage('about')}>
+            Explore Full Capabilities
+          </SpringButton>
+        </div>
+
+        <div className="velocity-marquee-wrap" aria-hidden="true">
+          <div ref={marqueeTrackRef} className="velocity-marquee-track">
+            {[...MARQUEE_TOKENS, ...MARQUEE_TOKENS].map((token, idx) => (
+              <span key={`${token}-${idx}`} className="velocity-marquee-item">
+                {token} <span className="marquee-dot">•</span>
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Band 4: Scrubbed Horizontal Stripe Wipe + Expanding Vision Cover-CTA */}
-      <section
-        id="vision"
-        ref={coverSectionRef}
-        className="cover-cta"
-        aria-labelledby="vision-heading"
-      >
-        <div ref={coverFrameRef} className="cover-cta__frame">
-          <img
-            src="/images/vision-backdrop.jpg"
-            alt="Third Gear Films director on set at golden hour"
-            className="cover-cta__bg"
-            loading="lazy"
-          />
-          <div className="cover-cta__scrim" />
-
-          <div ref={stripesRef} className="deco-lines-overlay" aria-hidden="true">
-            <div className="deco-line-bar" />
-            <div className="deco-line-bar" />
-            <div className="deco-line-bar" />
-            <div className="deco-line-bar" />
-            <div className="deco-line-bar" />
-          </div>
-
-          <div className="cover-cta__content">
-            <BlurHeading id="vision-heading" className="s-68">
-              The vision behind the flow
-            </BlurHeading>
-            <p className="cover-cta__body">
-              We believe in the power of real craft to shape how brands and stories are remembered.
-              From commercial advertisements and high-velocity reels to photoshoots, weddings, and
-              pre-weddings, thirdgearfilms.co moves every frame forward.
-            </p>
-            <SpringButton variant="purple" onClick={() => onNavigatePage('about')}>
-              About Third Gear
+      {/* 7. FAQ Accordion */}
+      <section className="wx-section" aria-labelledby="faq-heading">
+        <div className="container">
+          <div className="section-head-split">
+            <div>
+              <span className="eyebrow-tag">ANSWERS</span>
+              <BlurHeading id="faq-heading" className="wx-display-lg">
+                <span>FREQUENTLY </span>
+                <em className="serif-italic">asked</em>
+              </BlurHeading>
+            </div>
+            <SpringButton variant="dark" size="sm" onClick={() => onNavigatePage('contact')}>
+              Ask Our Desk
             </SpringButton>
           </div>
-        </div>
-      </section>
 
-      {/* Band 5: "We move with the frame" 5-Card Strip */}
-      <section className="section-space" aria-labelledby="culture-heading">
-        <div className="container">
-          <div className="culture-header">
-            <BlurHeading id="culture-heading" className="s-68">
-              We move with the frame
-            </BlurHeading>
-            <p className="s-22" style={{ color: 'var(--text-light)', marginTop: '1.6rem' }}>
-              Where creativity meets velocity – ads, reels, photoshoots, weddings &amp;
-              pre-weddings. #thirdgearfilms
-            </p>
-          </div>
-
-          <div className="culture-grid">
-            {CULTURE_CARDS.map((card, idx) => (
-              <button
-                key={card.id}
-                type="button"
-                className="culture-card"
-                onClick={() => onOpenProject(STORIES_IN_MOTION[idx] || STORIES_IN_MOTION[0])}
-                aria-label={card.alt}
-              >
-                <img src={card.image} alt={card.alt} loading="lazy" />
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Band 6: "Seamless Digital Flow" 4-Card Showcase */}
-      <section className="section-space" aria-labelledby="digital-flow-heading">
-        <div className="container">
-          <BlurHeading id="digital-flow-heading" className="s-68">
-            Seamless
-            <br />
-            Digital Flow
-          </BlurHeading>
-
-          <div className="digital-flow-grid">
-            {DIGITAL_FLOW_CARDS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="flow-card"
-                onClick={() =>
-                  onBookService(
-                    item.label === 'Instagram Reels'
-                      ? 'Reels'
-                      : item.label === 'Wedding & Pre-Wedding'
-                        ? 'Wedding Shoots'
-                        : item.label,
-                    'contact'
-                  )
-                }
-              >
-                <div className="flow-card__media">
-                  <img src={item.image} alt={item.alt} loading="lazy" />
+          <div className="wx-faq-list">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className="wx-faq-item">
+                  <button
+                    type="button"
+                    className="wx-faq-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      size={18}
+                      style={{
+                        transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.25s ease',
+                        flexShrink: 0,
+                      }}
+                    />
+                  </button>
+                  {isOpen && <div className="wx-faq-answer">{item.a}</div>}
                 </div>
-                <div className="flow-card__label">{item.label}</div>
-              </button>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

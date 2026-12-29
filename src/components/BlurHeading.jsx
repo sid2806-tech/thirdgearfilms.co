@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function BlurHeading({ as = 'h2', className = '', children, id, immediate = false }) {
+export function BlurHeading({ as = 'h2', className = '', style, children, id, immediate = false }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -17,26 +17,26 @@ export function BlurHeading({ as = 'h2', className = '', children, id, immediate
       if (immediate) {
         gsap.fromTo(
           words,
-          { opacity: 0, filter: 'blur(14px)', y: 24 },
+          { opacity: 0, filter: 'blur(12px)', y: 20 },
           {
             opacity: 1,
             filter: 'blur(0px)',
             y: 0,
-            duration: 0.9,
-            stagger: 0.08,
+            duration: 0.85,
+            stagger: 0.07,
             ease: 'power3.out',
           }
         );
       } else {
         gsap.fromTo(
           words,
-          { opacity: 0.12, filter: 'blur(14px)', y: 18 },
+          { opacity: 0.12, filter: 'blur(12px)', y: 16 },
           {
             opacity: 1,
             filter: 'blur(0px)',
             y: 0,
-            duration: 0.85,
-            stagger: 0.09,
+            duration: 0.8,
+            stagger: 0.08,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: el,
@@ -53,26 +53,35 @@ export function BlurHeading({ as = 'h2', className = '', children, id, immediate
 
   const Tag = as;
 
-  const renderTokenized = (node) => {
+  const renderTokenized = (node, keyPrefix = 'n') => {
     if (typeof node === 'string') {
-      return node.split(' ').map((word, idx, arr) => (
-        <span key={`${word}-${idx}`} className="blur-word">
-          {word}
-          {idx < arr.length - 1 ? '\u00A0' : ''}
+      return node.split(' ').map((word, idx, arr) =>
+        word ? (
+          <span key={`${keyPrefix}-${word}-${idx}`} className="blur-word">
+            {word}
+            {idx < arr.length - 1 ? '\u00A0' : ''}
+          </span>
+        ) : (
+          idx < arr.length - 1 ? '\u00A0' : null
+        )
+      );
+    }
+    if (node && typeof node === 'object' && node.type && node.type !== 'br') {
+      return (
+        <span key={keyPrefix} className="blur-word">
+          {node}
         </span>
-      ));
+      );
     }
     return node;
   };
 
   const content = Array.isArray(children)
-    ? children.map((child, i) => (
-        <span key={i}>{renderTokenized(child)}</span>
-      ))
-    : renderTokenized(children);
+    ? children.map((child, i) => renderTokenized(child, `c-${i}`))
+    : renderTokenized(children, 'c-0');
 
   return (
-    <Tag id={id} ref={ref} className={className}>
+    <Tag id={id} ref={ref} className={className} style={style}>
       {content}
     </Tag>
   );
