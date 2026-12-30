@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Play } from 'lucide-react';
 
 /**
@@ -126,6 +127,141 @@ export function VideoMasonryGrid({ projects, onOpenProject }) {
           </article>
         );
       })}
+    </div>
+  );
+}
+
+function pickRandomNextIndex(length, excludeIndex) {
+  if (length <= 1) return 0;
+  let next = Math.floor(Math.random() * length);
+  if (next === excludeIndex) {
+    next = (excludeIndex + 1 + Math.floor(Math.random() * (length - 1))) % length;
+  }
+  return next;
+}
+
+/**
+ * Dual-buffer crossfading ambient video reel that plays studio clips one after
+ * another in random order at low opacity behind the Hero typography.
+ */
+export function HeroAmbientVideoReel({ items, clipDurationMs = 8500 }) {
+  const clips = useMemo(() => {
+    const seen = new Set();
+    const list = [];
+    for (const item of items || []) {
+      const src = item?.videoUrl || item?.cuts?.[0]?.videoUrl;
+      if (src && !seen.has(src)) {
+        seen.add(src);
+        list.push({ src, poster: item.image || item?.cuts?.[0]?.poster || '' });
+      }
+    }
+    return list;
+  }, [items]);
+
+  const [activeSlot, setActiveSlot] = useState(0);
+  const [slotClips, setSlotClips] = useState(() => {
+    if (!clips.length) return [0, 0];
+    const first = Math.floor(Math.random() * clips.length);
+    const second = pickRandomNextIndex(clips.length, first);
+    return [first, second];
+  });
+
+  const videoRef0 = useRef(null);
+  const videoRef1 = useRef(null);
+  const activeSlotRef = useRef(0);
+  const slotClipsRef = useRef(slotClips);
+  slotClipsRef.current = slotClips;
+
+  const swapTimeoutRef = useRef(null);
+  const advanceTimerRef = useRef(null);
+
+  const advance = useCallback(() => {
+    if (clips.length < 2) return;
+
+    const outgoingSlot = activeSlotRef.current;
+    const incomingSlot = outgoingSlot === 0 ? 1 : 0;
+    const incomingEl = incomingSlot === 0 ? videoRef0.current : videoRef1.current;
+
+    if (incomingEl) {
+      incomingEl.currentTime = 0;
+      incomingEl.play().catch(() => {});
+    }
+
+    activeSlotRef.current = incomingSlot;
+    setActiveSlot(incomingSlot);
+
+    clearTimeout(swapTimeoutRef.current);
+    swapTimeoutRef.current = setTimeout(() => {
+      const incomingClipIndex = slotClipsRef.current[incomingSlot];
+      const nextClipIndex = pickRandomNextIndex(clips.length, incomingClipIndex);
+      setSlotClips((prev) => {
+        const updated = [...prev];
+        updated[outgoingSlot] = nextClipIndex;
+        return updated;
+      });
+    }, 1500);
+  }, [clips.length]);
+
+  useEffect(() => {
+    if (clips.length < 2) return;
+    advanceTimerRef.current = setInterval(advance, clipDurationMs);
+    return () => {
+      clearInterval(advanceTimerRef.current);
+      clearTimeout(swapTimeoutRef.current);
+    };
+  }, [advance, clips.length, clipDurationMs]);
+
+  useEffect(() => {
+    const activeEl = activeSlot === 0 ? videoRef0.current : videoRef1.current;
+    if (activeEl) {
+      activeEl.play().catch(() => {});
+    }
+  }, [activeSlot]);
+
+  if (!clips.length) return null;
+
+  const clip0 = clips[slotClips[0]] || clips[0];
+  const clip1 = clips[slotClips[1]] || clips[0];
+
+  return (
+    <div className="wx-hero-ambient-bg" aria-hidden="true">
+      <video
+        ref={videoRef0}
+        className={`wx-hero-ambient-video ${activeSlot === 0 ? 'is-active' : ''}`}
+        src={clip0.src}
+        poster={clip0.poster}
+        autoPlay
+        muted
+        playsInline
+        loop={clips.length === 1}
+        preload="auto"
+        onEnded={() => {
+          if (activeSlotRef.current === 0 && clips.length > 1) {
+            clearInterval(advanceTimerRef.current);
+            advance();
+            advanceTimerRef.current = setInterval(advance, clipDurationMs);
+          }
+        }}
+      />
+      {clips.length > 1 && (
+        <video
+          ref={videoRef1}
+          className={`wx-hero-ambient-video ${activeSlot === 1 ? 'is-active' : ''}`}
+          src={clip1.src}
+          poster={clip1.poster}
+          muted
+          playsInline
+          preload="auto"
+          onEnded={() => {
+            if (activeSlotRef.current === 1) {
+              clearInterval(advanceTimerRef.current);
+              advance();
+              advanceTimerRef.current = setInterval(advance, clipDurationMs);
+            }
+          }}
+        />
+      )}
+      <div className="wx-hero-ambient-veil" />
     </div>
   );
 }

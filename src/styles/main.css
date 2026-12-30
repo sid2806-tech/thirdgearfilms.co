@@ -2260,3 +2260,44 @@ a {
   height: 100%;
   display: block;
 }
+
+
+/* Low-Fade Random Background Video Reel in Hero */
+.wx-hero-ambient-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wx-hero-ambient-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: saturate(0.85) contrast(1.02);
+  transform: scale(1.03);
+  transition: opacity 1.4s ease-in-out;
+  will-change: opacity;
+}
+
+.wx-hero-ambient-video.is-active {
+  opacity: 0.24;
+}
+
+.wx-hero-ambient-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(244, 243, 236, 0.38) 0%, rgba(244, 243, 236, 0.78) 68%, var(--ivory) 100%),
+    linear-gradient(to bottom, rgba(244, 243, 236, 0.75) 0%, transparent 22%, transparent 78%, var(--ivory) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-hero-ambient-video {
+    display: none;
+  }
+}

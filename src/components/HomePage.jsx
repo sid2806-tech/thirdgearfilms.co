@@ -27,7 +27,7 @@ import {
 import { BlurHeading } from './BlurHeading';
 import { BOUNCE_EASE } from './Preloader';
 import { SpringButton } from './SpringButton';
-import { VideoMasonryGrid, VideoPreviewMedia } from './VideoMediaSlot';
+import { HeroAmbientVideoReel, VideoMasonryGrid, VideoPreviewMedia } from './VideoMediaSlot';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -148,6 +148,8 @@ export function HomePage({ introReady = true, onOpenProject, onNavigatePage, onB
         onMouseMove={handleHeroMouseMove}
         aria-label="Third Gear Films Hero"
       >
+        <HeroAmbientVideoReel items={STORIES_IN_MOTION} />
+
         <div className="wx-hero-watermark" aria-hidden="true">
           3G
         </div>
