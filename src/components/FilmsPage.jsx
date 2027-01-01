@@ -1,18 +1,8 @@
 import { useState } from 'react';
-import { BRAND, STORIES_IN_MOTION } from '../data/siteData';
+import { BRAND, STORIES_IN_MOTION, VIDEO_CATEGORIES } from '../data/siteData';
 import { BlurHeading } from './BlurHeading';
 import { SpringButton } from './SpringButton';
 import { VideoMasonryGrid } from './VideoMediaSlot';
-
-const CATEGORIES = [
-  'All',
-  'Production Shoot',
-  'Advertisement',
-  'Reels',
-  'Photoshoot',
-  'Wedding Shoots',
-  'Pre-Wedding',
-];
 
 export function FilmsPage({ onOpenProject, onNavigatePage }) {
   const [activeFilter, setActiveFilter] = useState('All');
@@ -45,7 +35,7 @@ export function FilmsPage({ onOpenProject, onNavigatePage }) {
         <div className="container">
           <div className="section-head-split section-head-split--dark">
             <div className="dark-filter-row" role="tablist" aria-label="Filter archive by category" style={{ marginBottom: 0 }}>
-              {CATEGORIES.map((category) => (
+              {VIDEO_CATEGORIES.map((category) => (
                 <button
                   key={category}
                   type="button"

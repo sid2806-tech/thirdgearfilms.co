@@ -23,6 +23,7 @@ import {
   PROCESS_STEPS,
   SERVICES,
   STORIES_IN_MOTION,
+  VIDEO_CATEGORIES,
 } from '../data/siteData';
 import { BlurHeading } from './BlurHeading';
 import { BOUNCE_EASE } from './Preloader';
@@ -30,16 +31,6 @@ import { SpringButton } from './SpringButton';
 import { HeroAmbientVideoReel, VideoMasonryGrid, VideoPreviewMedia } from './VideoMediaSlot';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const CATEGORIES = [
-  'All',
-  'Production Shoot',
-  'Advertisement',
-  'Reels',
-  'Photoshoot',
-  'Wedding Shoots',
-  'Pre-Wedding',
-];
 
 const SERVICE_ICONS = {
   'production-shoot': Clapperboard,
@@ -253,7 +244,9 @@ export function HomePage({ introReady = true, onOpenProject, onNavigatePage, onB
                         type="button"
                         className="cap-link-btn"
                         onClick={() => {
-                          setActiveFilter(srv.slug);
+                          setActiveFilter(
+                            VIDEO_CATEGORIES.includes(srv.slug) ? srv.slug : 'All'
+                          );
                           workGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }}
                       >
@@ -293,7 +286,7 @@ export function HomePage({ introReady = true, onOpenProject, onNavigatePage, onB
           </div>
 
           <div className="dark-filter-row" role="tablist" aria-label="Filter films by category">
-            {CATEGORIES.map((category) => (
+            {VIDEO_CATEGORIES.map((category) => (
               <button
                 key={category}
                 type="button"

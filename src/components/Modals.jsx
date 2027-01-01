@@ -41,12 +41,14 @@ export function ProjectModal({ project, initialCutIndex = 0, onClose, onBookCate
   const [activeCutIdx, setActiveCutIdx] = useState(initialCutIndex);
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [detectedVertical, setDetectedVertical] = useState(null);
   const videoRef = useRef(null);
 
   useEffect(() => {
     setActiveCutIdx(initialCutIndex);
     setIsMuted(false);
     setIsPlaying(true);
+    setDetectedVertical(null);
   }, [project?.id, initialCutIndex]);
 
   useEffect(() => {
@@ -61,7 +63,10 @@ export function ProjectModal({ project, initialCutIndex = 0, onClose, onBookCate
   const mp4Url = activeCut?.videoUrl || '';
   const vimeoEmbed = getVimeoEmbedUrl(activeCut?.vimeoId);
   const igEmbed = getInstagramEmbedUrl(activeCut?.instagramUrl);
-  const isVertical = activeCut?.aspectRatio === '9/16' || activeCut?.aspectRatio === '4/5';
+  const isVertical =
+    detectedVertical !== null
+      ? detectedVertical
+      : activeCut?.aspectRatio === '9/16' || activeCut?.aspectRatio === '4/5';
 
   const togglePlay = () => {
     if (!videoRef.current) return;
@@ -87,29 +92,6 @@ export function ProjectModal({ project, initialCutIndex = 0, onClose, onBookCate
           <X size={18} />
         </button>
 
-        {/* WebxyStudio-style cut/reel switcher tabs */}
-        {cuts.length > 1 && (
-          <div className="modal-tabs-bar" role="tablist" aria-label="Switch video cut">
-            {cuts.map((cut, idx) => (
-              <button
-                key={cut.id}
-                type="button"
-                role="tab"
-                aria-selected={idx === activeCutIdx}
-                className={`modal-tab-pill ${idx === activeCutIdx ? 'is-active' : ''}`}
-                onClick={() => {
-                  setActiveCutIdx(idx);
-                  setIsPlaying(true);
-                }}
-              >
-                <Play size={11} fill="currentColor" />
-                <span>{cut.label}</span>
-                <span className="modal-tab-dur">{cut.duration}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
         <div className="wx-modal-grid">
           {/* Lightbox Video Frame (Ananda Industries sound toggle + aspect ratio aware) */}
           <div className="wx-modal-stage">
@@ -126,6 +108,12 @@ export function ProjectModal({ project, initialCutIndex = 0, onClose, onBookCate
                     autoPlay
                     muted={isMuted}
                     playsInline
+                    onLoadedMetadata={(e) => {
+                      const { videoWidth, videoHeight } = e.currentTarget;
+                      if (videoWidth && videoHeight) {
+                        setDetectedVertical(videoHeight > videoWidth);
+                      }
+                    }}
                     onPlay={() => setIsPlaying(true)}
                     onPause={() => setIsPlaying(false)}
                   />

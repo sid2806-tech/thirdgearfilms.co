@@ -20,3 +20,6 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Raw source video drop folder (served builds live in public/videos/)
+/videos/

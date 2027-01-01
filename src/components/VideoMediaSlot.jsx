@@ -80,7 +80,6 @@ export function VideoMasonryGrid({ projects, onOpenProject }) {
       {projects.map((project) => {
         const primaryCut = project.cuts?.[0];
         const activeVideoUrl = primaryCut?.videoUrl || project.videoUrl;
-        const cutCount = project.cuts?.length || 1;
 
         return (
           <article
@@ -115,11 +114,7 @@ export function VideoMasonryGrid({ projects, onOpenProject }) {
             <div className="video-tile__bottom">
               <div className="tile-cuts-badge">
                 <Play size={11} fill="currentColor" />
-                <span>
-                  {activeVideoUrl
-                    ? `Play ${cutCount} ${cutCount > 1 ? 'Cuts' : 'Cut'}`
-                    : `${cutCount} ${cutCount > 1 ? 'Cuts' : 'Cut'} · Video Ready`}
-                </span>
+                <span>{activeVideoUrl ? `Watch Film · ${project.duration}` : 'Video Ready'}</span>
               </div>
               <h3 className="tile-title">{project.title}</h3>
               <p className="tile-sub">{project.subtitle}</p>
